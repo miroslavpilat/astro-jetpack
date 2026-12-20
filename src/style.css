@@ -8,29 +8,272 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
+  width: 100%;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #050a18;
 }
 
 #app {
   width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-stage {
   display: grid;
   place-items: center;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px;
 }
 
 canvas {
   display: block;
-  max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 24px);
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
   height: auto;
+  aspect-ratio: 16 / 9;
   border: 2px solid #4f6486;
   background: #08142f;
+  touch-action: none;
+}
+
+/* Touch controls stay hidden on desktop mouse/keyboard devices */
+.touch-controls {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  touch-action: none;
+}
+
+.touch-dpad {
+  display: flex;
+  gap: 12px;
+  padding: 6px;
+  border-radius: 20px;
+  background: rgba(13, 25, 52, 0.55);
+  border: 1px solid rgba(114, 146, 198, 0.35);
+  touch-action: none;
+}
+
+.touch-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  touch-action: none;
+}
+
+.touch-btn {
+  appearance: none;
+  border: 2px solid rgba(138, 174, 232, 0.55);
+  background: rgba(18, 35, 72, 0.78);
+  color: #eef3ff;
+  font: 700 15px/1 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform 60ms ease, background-color 60ms ease,
+    border-color 60ms ease, box-shadow 60ms ease;
+}
+
+.touch-btn-dir {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  font-size: 24px;
+}
+
+.touch-btn-drop {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  font-size: 12px;
+  border-color: rgba(244, 184, 96, 0.65);
+  background: rgba(66, 44, 18, 0.72);
+}
+
+.touch-btn-thrust {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-size: 13px;
+  border-color: rgba(94, 212, 255, 0.75);
+  background: rgba(14, 62, 92, 0.82);
+}
+
+.touch-btn.is-active {
+  transform: scale(0.94);
+  background: rgba(70, 148, 224, 0.92);
+  border-color: #cde8ff;
+  box-shadow: 0 0 18px rgba(94, 212, 255, 0.55);
+}
+
+.touch-btn-drop.is-active {
+  background: rgba(224, 145, 44, 0.92);
+  border-color: #ffe2b3;
+  box-shadow: 0 0 18px rgba(244, 184, 96, 0.55);
+}
+
+/* Show touch controls on touch devices (phones/tablets) or after first touch */
+@media (pointer: coarse), (hover: none) and (max-width: 1024px) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+.touch-active .touch-controls {
+  display: flex;
+}
+
+/* Portrait: dock touch controls cleanly below the canvas so thumbs never cover gameplay */
+@media (orientation: portrait) {
+  .touch-active .game-stage {
+    padding: 8px;
+  }
+
+  .touch-active canvas {
+    width: 100%;
+    height: auto;
+  }
+
+  .touch-active .touch-controls {
+    flex: 0 0 auto;
+    padding: 12px 16px 20px;
+    background: linear-gradient(
+      to top,
+      rgba(5, 10, 24, 0.96),
+      rgba(5, 10, 24, 0.65)
+    );
+    border-top: 1px solid rgba(79, 100, 134, 0.45);
+  }
+}
+
+@media (orientation: portrait) and (pointer: coarse),
+  (orientation: portrait) and (hover: none) and (max-width: 1024px) {
+  .game-stage {
+    padding: 8px;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+  }
+
+  .touch-controls {
+    flex: 0 0 auto;
+    padding: 12px 16px 20px;
+    background: linear-gradient(
+      to top,
+      rgba(5, 10, 24, 0.96),
+      rgba(5, 10, 24, 0.65)
+    );
+    border-top: 1px solid rgba(79, 100, 134, 0.45);
+  }
+}
+
+/* Landscape: maximize canvas and overlay translucent corner controls */
+@media (orientation: landscape) {
+  .touch-active .game-stage {
+    padding: 6px;
+  }
+
+  .touch-active .touch-controls {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 0 16px 14px;
+    pointer-events: none;
+  }
+
+  .touch-active .touch-dpad,
+  .touch-active .touch-actions {
+    pointer-events: auto;
+    opacity: 0.82;
+  }
+}
+
+@media (orientation: landscape) and (pointer: coarse),
+  (orientation: landscape) and (hover: none) and (max-width: 1024px) {
+  .game-stage {
+    padding: 6px;
+  }
+
+  .touch-controls {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 0 16px 14px;
+    pointer-events: none;
+  }
+
+  .touch-dpad,
+  .touch-actions {
+    pointer-events: auto;
+    opacity: 0.82;
+  }
+
+  .touch-btn-dir {
+    width: 60px;
+    height: 60px;
+  }
+
+  .touch-btn-drop {
+    width: 58px;
+    height: 58px;
+  }
+
+  .touch-btn-thrust {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+/* Compact sizing on very small phone screens */
+@media (max-width: 400px) {
+  .touch-btn-dir {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+  }
+
+  .touch-btn-drop {
+    width: 54px;
+    height: 54px;
+    font-size: 11px;
+  }
+
+  .touch-btn-thrust {
+    width: 72px;
+    height: 72px;
+    font-size: 12px;
+  }
 }

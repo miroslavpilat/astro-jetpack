@@ -1,18 +1,28 @@
 import './style.css';
 import { Game, GAME_HEIGHT, GAME_WIDTH } from './game';
 import { Input } from './input';
+import { createTouchControls } from './touch-controls';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Could not find the #app element');
+
+const shell = document.createElement('div');
+shell.className = 'game-shell';
+
+const stage = document.createElement('div');
+stage.className = 'game-stage';
 
 const canvas = document.createElement('canvas');
 canvas.width = GAME_WIDTH;
 canvas.height = GAME_HEIGHT;
 canvas.setAttribute(
   'aria-label',
-  'Astro Jetpack game. Use left and right arrows to move and up arrow or space to thrust.',
+  'Astro Jetpack game. Use left and right arrows or touch controls to move, and up arrow, space, or thrust to fly.',
 );
-app.append(canvas);
+
+stage.append(canvas);
+shell.append(stage);
+app.append(shell);
 
 const context = canvas.getContext('2d');
 if (!context) throw new Error('Could not create a 2D canvas context');
@@ -20,6 +30,15 @@ const ctx: CanvasRenderingContext2D = context;
 
 const input = new Input();
 const game = new Game(input);
+
+const touchControls = createTouchControls(input);
+shell.append(touchControls);
+
+canvas.addEventListener('pointerdown', () => {
+  if (game.isEnded) {
+    game.restart();
+  }
+});
 
 const fixedStep = 1 / 60;
 const maxFrameTime = 0.05;

@@ -212,6 +212,18 @@ export class Game {
     });
   }
 
+  get isEnded(): boolean {
+    return this.gameOver || this.gameWon;
+  }
+
+  restart(): void {
+    this.lives = this.maxLives;
+    this.levelIndex = 0;
+    this.gameOver = false;
+    this.gameWon = false;
+    this.resetRound();
+  }
+
   private resetRound(): void {
     this.player.x = 464;
     this.player.y = 456;
@@ -334,7 +346,12 @@ export class Game {
   }
 
   update(dt: number): void {
-    if (this.gameOver || this.gameWon) return;
+    if (this.gameOver || this.gameWon) {
+      if (this.input.wasPressed('Enter') || this.input.wasPressed('KeyR')) {
+        this.restart();
+      }
+      return;
+    }
 
     if (this.liftoffStarted) {
       this.liftoffOffset += this.liftoffSpeed * dt;
@@ -524,7 +541,14 @@ export class Game {
       ctx.fillText(
         this.gameOver ? 'Game Over' : 'Mission Complete!',
         GAME_WIDTH / 2,
-        GAME_HEIGHT / 2,
+        GAME_HEIGHT / 2 - 12,
+      );
+      ctx.font = '18px system-ui, sans-serif';
+      ctx.fillStyle = '#b9cbe8';
+      ctx.fillText(
+        'Tap or press R / Enter to play again',
+        GAME_WIDTH / 2,
+        GAME_HEIGHT / 2 + 28,
       );
       ctx.textAlign = 'left';
     }
